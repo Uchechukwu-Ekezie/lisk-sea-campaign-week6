@@ -20,15 +20,7 @@ export const LiquidityPanel = () => {
   const simpleDEXAddress = simpleDEXContract?.address;
 
   // Get token addresses
-  const { data: tokenAAddress } = useScaffoldContractRead({
-    contractName: "SimpleDEX",
-    functionName: "tokenA",
-  });
-
-  const { data: tokenBAddress } = useScaffoldContractRead({
-    contractName: "SimpleDEX",
-    functionName: "tokenB",
-  });
+  // token addresses can be read from the DEX contract when needed via `simpleDEXContract`
 
   // Get reserves
   const { data: reserves } = useScaffoldContractRead({
@@ -40,11 +32,14 @@ export const LiquidityPanel = () => {
   const reserveB = reserves?.[1] || 0n;
   const totalLiquidity = reserves?.[2] || 0n;
 
-  // Get user liquidity
+  // Get user liquidity (only when connectedAddress is available)
+  const userLiquidityArgs = ([connectedAddress as `0x${string}` | undefined] as const);
+
   const { data: userLiquidityData, refetch: refetchUserLiquidity } = useScaffoldContractRead({
     contractName: "SimpleDEX",
     functionName: "getUserLiquidity",
-    args: [connectedAddress],
+    args: userLiquidityArgs,
+    enabled: !!connectedAddress,
   });
 
   const userLiquidity = userLiquidityData?.[0] || 0n;
@@ -55,13 +50,13 @@ export const LiquidityPanel = () => {
   const { data: balanceA } = useScaffoldContractRead({
     contractName: "MyToken",
     functionName: "balanceOf",
-    args: [connectedAddress],
+    args: [connectedAddress as `0x${string}` | undefined],
   });
 
   const { data: balanceB } = useScaffoldContractRead({
     contractName: "SimpleUSDC",
     functionName: "balanceOf",
-    args: [connectedAddress],
+    args: [connectedAddress as `0x${string}` | undefined],
   });
 
   // Get token symbols
@@ -79,13 +74,13 @@ export const LiquidityPanel = () => {
   const { data: allowanceA, refetch: refetchAllowanceA } = useScaffoldContractRead({
     contractName: "MyToken",
     functionName: "allowance",
-    args: [connectedAddress, simpleDEXAddress],
+    args: [connectedAddress as `0x${string}` | undefined, simpleDEXAddress as `0x${string}` | undefined],
   });
 
   const { data: allowanceB, refetch: refetchAllowanceB } = useScaffoldContractRead({
     contractName: "SimpleUSDC",
     functionName: "allowance",
-    args: [connectedAddress, simpleDEXAddress],
+    args: [connectedAddress as `0x${string}` | undefined, simpleDEXAddress as `0x${string}` | undefined],
   });
 
   // Update approval status

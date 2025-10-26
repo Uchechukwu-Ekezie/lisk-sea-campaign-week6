@@ -34,13 +34,15 @@ export const SwapPanel = () => {
   const { data: balanceA } = useScaffoldContractRead({
     contractName: "MyToken",
     functionName: "balanceOf",
-    args: [connectedAddress],
+    args: ([connectedAddress as `0x${string}` | undefined] as const),
+    enabled: !!connectedAddress,
   });
 
   const { data: balanceB } = useScaffoldContractRead({
     contractName: "SimpleUSDC",
     functionName: "balanceOf",
-    args: [connectedAddress],
+    args: ([connectedAddress as `0x${string}` | undefined] as const),
+    enabled: !!connectedAddress,
   });
 
   // Get token symbols
@@ -68,13 +70,15 @@ export const SwapPanel = () => {
   const { data: allowanceA, refetch: refetchAllowanceA } = useScaffoldContractRead({
     contractName: "MyToken",
     functionName: "allowance",
-    args: [connectedAddress, simpleDEXAddress],
+    args: ([connectedAddress as `0x${string}` | undefined, simpleDEXAddress as `0x${string}` | undefined] as const),
+    enabled: !!connectedAddress && !!simpleDEXAddress,
   });
 
   const { data: allowanceB, refetch: refetchAllowanceB } = useScaffoldContractRead({
     contractName: "SimpleUSDC",
     functionName: "allowance",
-    args: [connectedAddress, simpleDEXAddress],
+    args: ([connectedAddress as `0x${string}` | undefined, simpleDEXAddress as `0x${string}` | undefined] as const),
+    enabled: !!connectedAddress && !!simpleDEXAddress,
   });
 
   // Update approval status
